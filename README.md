@@ -319,6 +319,9 @@ Also, while redoing:
   Write those down first, or turn them into correction lines.
 - Finalize week uses the decay in Config **now**. If you changed the decay since week 12, set it back for
   the redo.
+- Every player on the Roster **now** gets a row in every rebuilt week, also players who joined after
+  week 12. After rebuilding a week, delete the rows of players who were not around yet in Weeks, before
+  you process the week after it. Otherwise they start from decayed start values instead of Config's.
 - If week 15 already has events (raids happened this week), they keep `week_id` 15 only if they were
   processed. Unprocessed events would end up in week 12. Process week 15 *before* you start, or import
   them after the redo.
@@ -436,6 +439,7 @@ tabs, can be pasted straight into the first empty row of History, column A:
 | `sheet.js` | Everything that reads or writes the sheet: the menu, the tabs and their columns |
 | `setup.js` | Set up sheet: builds all tabs, formulas and formatting in a new spreadsheet |
 | `ImportDialog.html` | The Import history dialog |
+| `AGENTS.md` | Instructions for an AI assistant helping you run the sheet (`CLAUDE.md` points to it) |
 | `appsscript.json` | The Apps Script project settings (V8), used by clasp |
 | `.claspignore` | Which files clasp uploads |
 

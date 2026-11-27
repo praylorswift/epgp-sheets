@@ -1,2 +1,5 @@
 # Links this folder to your own Apps Script project (clasp); personal, not shared.
 .clasp.json
+
+# Your guild's details, written by the AI assistant (see AGENTS.md); personal, not shared.
+guild.local.md

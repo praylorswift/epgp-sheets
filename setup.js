@@ -75,7 +75,7 @@ function setupConfig(sheet) {
     ['start_ep', 1000, 'EP given to a player who has no earlier row in Weeks'],
     ['start_gp', 20, 'GP given to a player who has no earlier row in Weeks'],
     ['base_gp', 10, 'Added to GP in the ratio: EP / (GP + base_gp)'],
-    ['decay', 0.15, 'Share of EP and GP lost each week, applied to previous + earned + adjust']
+    ['decay', 0.15, 'Share of EP and GP lost each week, applied to previous + earned']
   ]);
   sheet.getRange('B2:B7').setFontColor(CONFIG_VALUE_COLOR);
   sheet.getRange('B2').setNote('Incremented automatically by Finalize week. Edit it manually only if you know what you are doing.');
@@ -124,21 +124,21 @@ function setupHistory(sheet) {
 }
 
 function setupWeeks(sheet) {
-  writeHeader(sheet, ['week_id', 'player_name', 'prev_ep', 'prev_gp', 'earned_ep', 'spent_gp', 'adjust_ep',
-    'adjust_gp', 'ep_decay_pct', 'gp_decay_pct', 'ep_decay', 'gp_decay', 'new_ep', 'new_gp', 'ratio', 'note']);
+  writeHeader(sheet, ['week_id', 'player_name', 'prev_ep', 'prev_gp', 'earned_ep', 'spent_gp', 'ep_decay_pct',
+    'gp_decay_pct', 'ep_decay', 'gp_decay', 'new_ep', 'new_gp', 'ratio', 'note']);
   sheet.getRange('A2:A').setNumberFormat('0');
-  sheet.getRange('C2:H').setNumberFormat('0.00');
-  sheet.getRange('I2:J').setNumberFormat('0%');
-  sheet.getRange('K2:O').setNumberFormat('0.00');
+  sheet.getRange('C2:F').setNumberFormat('0.00');
+  sheet.getRange('G2:H').setNumberFormat('0%');
+  sheet.getRange('I2:M').setNumberFormat('0.00');
 
   // Every other week is shaded, so the weeks are easy to tell apart.
   const shading = SpreadsheetApp.newConditionalFormatRule()
     .whenFormulaSatisfied('=AND($A2<>"",ISEVEN(ROUND(SUMPRODUCT(($A$2:$A2<>"")/COUNTIF($A$2:$A2,$A$2:$A2&"")),0)))')
     .setBackground('#ededed')
-    .setRanges([sheet.getRange('A2:P')])
+    .setRanges([sheet.getRange('A2:N')])
     .build();
   sheet.setConditionalFormatRules([shading]);
-  setColumnWidths(sheet, [100, 160, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 260]);
+  setColumnWidths(sheet, [100, 160, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 260]);
 }
 
 // ---- display tabs ------------------------------------------------------------------------------
@@ -147,7 +147,7 @@ function setupWeeks(sheet) {
 function setupCurrent(sheet) {
   writeHeader(sheet, ['player_name', 'ep', 'gp', 'ratio', '', 'week_id']);
   sheet.getRange('E1').setBackground(null);
-  sheet.getRange('A2').setFormula('=IFERROR(SORT(FILTER({Weeks!B2:B,Weeks!M2:M,Weeks!N2:N,Weeks!O2:O},' +
+  sheet.getRange('A2').setFormula('=IFERROR(SORT(FILTER({Weeks!B2:B,Weeks!K2:K,Weeks!L2:L,Weeks!M2:M},' +
     'Weeks!A2:A=$F$2),4,FALSE),"")');
   sheet.getRange('F2').setFormula('=IF(COUNT(Weeks!A2:A)=0,"",MAX(Weeks!A2:A))')
     .setNumberFormat('0').setHorizontalAlignment('left');

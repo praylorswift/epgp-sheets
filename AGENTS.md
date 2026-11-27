@@ -77,8 +77,10 @@ The current week is Config `current_week`. Only build data for that week.
    new main (then you need class and role for the Roster), an alt (whose?), or someone to leave out.
 4. Show the summary, then write the rows below the last row of History, columns A–G (and J for notes).
    Keep `event_time` as text, and leave `week_id` and `main` empty.
-5. Ask the user to run **Process history**, then check the week in Weeks (see Checking). Then ask them to
-   run **Finalize week**.
+5. Ask the user to run **Process history**, then check the week in Weeks (see Checking).
+6. A week can have several raid nights (see the raid schedule in `guild.local.md`). Repeat steps 1–5 after
+   each raid night of the week. Ask the user to run **Finalize week** only after the last raid of the week;
+   when unsure whether the week is over, ask.
 
 ## Rules that are easy to get wrong
 
@@ -93,7 +95,10 @@ The current week is Config `current_week`. Only build data for that week.
   before the next week is processed; otherwise they start from decayed start values.
 - **Rows are counted by the sheet**, not by you: before deleting or pointing the user at a row, read it
   and quote it, so you both mean the same row.
-- **Manual edits in Weeks** (adjust columns, notes) are lost when that week is processed again.
+- **Adjustments** (bonus, bench, penalty, missed GP) are `ep_earn` / `gp_spend` lines in History, never
+  edits in Weeks. Their `raid_name` must not be the name of a raid the player was in that day (for
+  example "Adjustment"); a second identical one on the same day gets its own name ("Adjustment 2").
+- **Manual edits in Weeks** (values, notes) are lost when that week is processed again.
 
 ## Checking
 

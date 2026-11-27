@@ -15,8 +15,9 @@
  *            A row with no raid, player, event_type or amount (only a time, or nothing) is a divider.
  *   Weeks    oldest week first; each week is added at the bottom, after a dark empty row.
  *            A week_id (a number), B player_name, C prev_ep, D prev_gp, E earned_ep, F spent_gp,
- *            G adjust_ep, H adjust_gp, I ep_decay_pct, J gp_decay_pct (filled in by Finalize week),
- *            K ep_decay, L gp_decay, M new_ep, N new_gp, O ratio, P note
+ *            G ep_decay_pct, H gp_decay_pct (filled in by Finalize week), I ep_decay, J gp_decay,
+ *            K new_ep, L new_gp, M ratio, N note
+ *            (Adjustments are not columns here: they are ep_earn / gp_spend events in History.)
  */
 
 // In the order of the tabs (setup.js creates them in this order).
@@ -24,7 +25,7 @@ const SHEET = {
   epgp: 'EP/GP', current: 'Current', config: 'Config', alts: 'Alts', weeks: 'Weeks', history: 'History',
   roster: 'Roster'
 };
-const WEEKS_COLUMNS = 16;
+const WEEKS_COLUMNS = 14;
 const HISTORY_COLUMNS = 9;
 const SEPARATOR_COLOR = '#434343';   // the empty row between two weeks in Weeks
 
@@ -128,7 +129,7 @@ function getWeek(weekId) {
   const rows = new Map();
   for (const r of readRows(SHEET.weeks, WEEKS_COLUMNS)) {
     if (r[0] === weekId) {
-      rows.set(lower(r[1]), {newEp: r[12], newGp: r[13]});
+      rows.set(lower(r[1]), {newEp: r[10], newGp: r[11]});
     }
   }
   return rows;
@@ -209,7 +210,7 @@ function stampDecay(weekId, decay) {
   if (block === null) {
     return 0;
   }
-  SpreadsheetApp.getActive().getSheetByName(SHEET.weeks).getRange(block.first, 9, block.count, 2).setValue(decay);
+  SpreadsheetApp.getActive().getSheetByName(SHEET.weeks).getRange(block.first, 7, block.count, 2).setValue(decay);
   return block.count;
 }
 
@@ -225,18 +226,18 @@ function setLastUpdate(date) {
 
 /**
  * One row of the Weeks tab. The decay percentages stay empty until the week is finalized. Decay and the
- * new totals are formulas that only use cells of the same row, so editing earned, adjust or a decay
+ * new totals are formulas that only use cells of the same row, so editing earned, spent or a decay
  * percentage recalculates the row, and a later change of the Config decay never changes a finalized week.
  */
 function weekRow(r, weekId, p) {
   return [
-    weekId, p.player, p.prevEp, p.prevGp, p.earnedEp, p.spentGp, '', '',
+    weekId, p.player, p.prevEp, p.prevGp, p.earnedEp, p.spentGp,
     '', '',
-    '=(C' + r + '+E' + r + '+G' + r + ')*I' + r,
-    '=(D' + r + '+F' + r + '+H' + r + ')*J' + r,
-    '=C' + r + '+E' + r + '+G' + r + '-K' + r,
-    '=D' + r + '+F' + r + '+H' + r + '-L' + r,
-    '=IF(ISNUMBER(M' + r + '),IFERROR(M' + r + '/(N' + r + '+Config!$B$6),"No GP"),"")',
+    '=(C' + r + '+E' + r + ')*G' + r,
+    '=(D' + r + '+F' + r + ')*H' + r,
+    '=C' + r + '+E' + r + '-I' + r,
+    '=D' + r + '+F' + r + '-J' + r,
+    '=IF(ISNUMBER(K' + r + '),IFERROR(K' + r + '/(L' + r + '+Config!$B$6),"No GP"),"")',
     ''
   ];
 }

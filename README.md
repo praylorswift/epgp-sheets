@@ -178,16 +178,18 @@ One block of rows per week, oldest at the top, separated by a dark empty row. Fo
 | `prev_ep`, `prev_gp` | The player's new EP and GP of the previous week, or Config's start values for a new player |
 | `earned_ep` | EP from this week's `ep_earn` events |
 | `spent_gp` | GP from this week's `gp_spend` events |
-| `adjust_ep`, `adjust_gp` | Empty. The loot master can type a correction here |
 | `ep_decay_pct`, `gp_decay_pct` | Empty until Finalize week fills them in with Config's decay |
-| `ep_decay`, `gp_decay` | `(prev + earned + adjust) × decay pct` |
-| `new_ep`, `new_gp` | `prev + earned + adjust − decay`. These are the player's standings |
+| `ep_decay`, `gp_decay` | `(prev + earned) × decay pct` |
+| `new_ep`, `new_gp` | `prev + earned − decay`. These are the player's standings |
 | `ratio` | The priority: `new_ep / (new_gp + base_gp)` |
 | `note` | Free text |
 
-Decay, new EP/GP and ratio are formulas on the row itself. Editing earned, spent, adjust or a decay
-percentage updates the row straight away. Changing Config's decay later does not change weeks that are
-already finalized.
+Decay, new EP/GP and ratio are formulas on the row itself. Editing earned, spent or a decay percentage
+updates the row straight away. Changing Config's decay later does not change weeks that are already
+finalized.
+
+There are no adjustment columns: every adjustment is an event in History (see
+[Adjustments](#adjustments)).
 
 ### History
 
@@ -232,6 +234,10 @@ You can run Process history as often as you like; it always rebuilds the week fr
 3. **Finalize week**.
 
 The decay is applied to the week, and `current_week` moves on by one. The next import starts the new week.
+
+A week can have several raid nights. Import and process after each of them: EP and GP are updated right
+away (without decay), so the standings are right for the next raid of the week. Finalize once, after the
+last raid of the week.
 
 That is all. A typical week is: import + process after each raid night, finalize once at the end.
 
@@ -283,9 +289,15 @@ The week is not finalized yet, so just fix the history and process again.
 
 Correction lines keep the history honest: you can always see what the addon reported and what was changed.
 
-You can also edit the `adjust_ep` / `adjust_gp` columns of the week in Weeks directly, but these are lost
-the next time that week is processed (see [Corner cases](#corner-cases)). A correction line in History is
-safer.
+### Adjustments
+
+Bonus EP, bench EP, penalties, a GP charge that was missed: add an `ep_earn` or `gp_spend` line to History
+with the amount (negative to take points away) and the reason in `note`, then **Process history**.
+
+For `raid_name`, use anything that is **not** the name of a raid the player was in that day, for example
+"Adjustment". Two `ep_earn` lines of the same main with the same raid_name, day and amount count once
+(that is how a main and their alt in the same raid get the EP once), so a second identical adjustment on
+the same day needs its own name ("Adjustment 2"). GP lines always count.
 
 ### A mistake in an older week: the quick way
 
@@ -315,7 +327,7 @@ week 12. Events that already have a week id simply count for their week again wh
 
 Also, while redoing:
 
-- Each rebuilt week loses anything typed into its rows in Weeks (`adjust_ep`, `adjust_gp`, `note`).
+- Each rebuilt week loses anything typed into its rows in Weeks (edited values, `note`).
   Write those down first, or turn them into correction lines.
 - Finalize week uses the decay in Config **now**. If you changed the decay since week 12, set it back for
   the redo.
@@ -367,7 +379,7 @@ Finalize week only filled in the decay percentages and moved the week on. To und
   in History before you process, or, if it was processed already, delete it and process again.
 - **Two people press a menu item at the same time.** Only one action runs at a time; the other waits up to
   30 seconds and then says "Another EP/GP action is running".
-- **Editing a finalized week by hand.** Allowed: change earned, spent, adjust or a decay percentage and the
+- **Editing a finalized week by hand.** Allowed: change earned, spent or a decay percentage and the
   row recalculates. The week after it does **not** update by itself, because its `prev_ep` / `prev_gp` were
   copied when it was processed. Redo the weeks after it (see above) to carry the change forward.
 - **Manual edits in the current week.** Process history rebuilds the whole week and loses them. Use
